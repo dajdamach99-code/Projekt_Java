@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projekty - TaskHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}">TaskHub</a>
+    <nav aria-label="Główna nawigacja">
+        <a th:href="@{/projects}" sec:authorize="isAuthenticated()">Projekty</a>
+        <a th:href="@{/draft-projects}" sec:authorize="isAuthenticated()">Sesja</a>
+        <a th:href="@{/notes}" sec:authorize="isAuthenticated()">Notatki</a>
+        <a th:href="@{/rest-client/projects}" sec:authorize="isAuthenticated()">Klient REST</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Admin</a>
+        <a th:href="@{/profile}" sec:authorize="isAuthenticated()">Profil</a>
+        <a th:href="@{/login}" sec:authorize="!isAuthenticated()">Logowanie</a>
+        <a th:href="@{/register}" sec:authorize="!isAuthenticated()">Rejestracja</a>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" class="inline-form"><button type="submit" class="link-button">Wyloguj</button></form>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="page-header">
+        <div><h1>Projekty</h1><p>Zalogowano jako: <strong sec:authentication="name">użytkownik</strong></p></div>
+        <div class="actions"><a class="button" th:href="@{/projects/new}">Dodaj projekt</a><a class="button secondary" th:href="@{/draft-projects/new}">Dodaj do sesji</a></div>
+    </div>
+    <p class="success" th:if="${successMessage}" th:text="${successMessage}"></p>
+    <section class="card filter-card">
+        <form th:action="@{/projects}" method="get" class="form-grid">
+            <div class="form-row"><label for="sort">Sortowanie</label><select id="sort" name="sort"><option value="deadline" th:selected="${sort == 'deadline'}">Deadline</option><option value="name" th:selected="${sort == 'name'}">Nazwa</option><option value="priority" th:selected="${sort == 'priority'}">Priorytet</option><option value="status" th:selected="${sort == 'status'}">Status</option></select></div>
+            <div class="form-row"><label for="direction">Kierunek</label><select id="direction" name="direction"><option value="asc" th:selected="${direction == 'asc'}">Rosnąco</option><option value="desc" th:selected="${direction == 'desc'}">Malejąco</option></select></div>
+            <div class="form-row"><label for="dateFilter">Data</label><select id="dateFilter" name="dateFilter"><option value="all" th:selected="${dateFilter == 'all'}">Wszystkie</option><option value="today" th:selected="${dateFilter == 'today'}">Dzisiaj</option><option value="week" th:selected="${dateFilter == 'week'}">Najbliższy tydzień</option><option value="future" th:selected="${dateFilter == 'future'}">Od aktualnej daty</option></select></div>
+            <div class="form-row"><label for="status">Status</label><select id="status" name="status"><option value="">Wszystkie</option><option th:each="item : ${statusOptions}" th:value="${item}" th:text="${item.label}" th:selected="${selectedStatus == item}"></option></select></div>
+            <div class="form-row"><button type="submit" class="button">Zastosuj</button></div>
+        </form>
+    </section>
+    <div class="card" th:if="${#lists.isEmpty(projects)}"><p>Brak projektów spełniających kryteria.</p></div>
+    <table th:if="${!#lists.isEmpty(projects)}">
+        <caption>Lista projektów</caption>
+        <thead><tr><th>Nazwa</th><th>Właściciel</th><th>Członkowie</th><th>Status</th><th>Priorytet</th><th>Godziny</th><th>Deadline</th><th>Akcje</th></tr></thead>
+        <tbody>
+        <tr th:each="project : ${projects}">
+            <td><a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.name}">Nazwa</a></td>
+            <td th:text="${project.owner != null ? project.owner.username : 'brak'}">owner</td>
+            <td><span th:if="${#lists.isEmpty(project.members)}">brak</span><span th:each="member, iter : ${project.members}"><span th:text="${member.username}">user</span><span th:if="${!iter.last}">, </span></span></td>
+            <td th:text="${project.status.label}">Status</td><td th:text="${project.priority}">3</td><td th:text="${project.estimatedHours}">10</td><td th:text="${project.deadline}">2026-01-10</td>
+            <td class="actions-cell"><a th:href="@{/projects/{id}(id=${project.id})}">Szczegóły</a><a th:if="${project.owner != null && project.owner.username == currentUsername}" th:href="@{/projects/{id}/edit(id=${project.id})}">Edytuj</a><form th:if="${project.owner != null && project.owner.username == currentUsername}" th:action="@{/projects/{id}/delete(id=${project.id})}" method="post" class="inline-form" onsubmit="return confirm('Usunąć projekt?')"><button type="submit" class="link-button danger">Usuń</button></form><form th:if="${project.owner == null || project.owner.username != currentUsername}" th:action="@{/projects/{id}/leave(id=${project.id})}" method="post" class="inline-form"><button type="submit" class="link-button">Opuść</button></form></td>
+        </tr>
+        </tbody>
+    </table>
+    <section class="card mt">
+        <h2>Projekty dostępne do dołączenia</h2>
+        <p th:if="${#lists.isEmpty(availableProjects)}">Brak projektów dostępnych do dołączenia.</p>
+        <table th:if="${!#lists.isEmpty(availableProjects)}"><thead><tr><th>Nazwa</th><th>Właściciel</th><th>Deadline</th><th>Akcja</th></tr></thead><tbody><tr th:each="project : ${availableProjects}"><td th:text="${project.name}">Projekt</td><td th:text="${project.owner != null ? project.owner.username : 'brak'}">owner</td><td th:text="${project.deadline}">2026-01-01</td><td><form th:action="@{/projects/{id}/join(id=${project.id})}" method="post" class="inline-form"><button type="submit" class="button small">Dołącz</button></form></td></tr></tbody></table>
+    </section>
+</main>
+
+</body>
+</html>

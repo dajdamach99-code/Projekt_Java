@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: taskhub-postgres
+    environment:
+      POSTGRES_DB: taskhub
+      POSTGRES_USER: taskhub
+      POSTGRES_PASSWORD: taskhub
+    ports:
+      - "5433:5432"
+    volumes:
+      - taskhub-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskhub -d taskhub"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  app:
+    build: .
+    container_name: taskhub-app
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/taskhub
+      DB_USER: taskhub
+      DB_PASSWORD: taskhub
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  taskhub-postgres-data:

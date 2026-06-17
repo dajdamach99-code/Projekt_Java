@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rejestracja - TaskHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}">TaskHub</a>
+    <nav aria-label="Główna nawigacja">
+        <a th:href="@{/login}">Logowanie</a>
+    </nav>
+</header>
+
+<main class="container narrow">
+    <h1>Rejestracja studenta</h1>
+
+    <form th:action="@{/register}" th:object="${registerForm}" method="post" class="card" novalidate>
+        <h2>Dane konta</h2>
+        <div class="form-row">
+            <label for="username">Login</label>
+            <input id="username" th:field="*{username}" type="text" autocomplete="username" aria-describedby="username-error">
+            <p class="hint">Tylko małe litery, bez cyfr i spacji.</p>
+            <p id="username-error" class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+        </div>
+
+        <div class="form-row">
+            <label for="email">Email</label>
+            <input id="email" th:field="*{email}" type="email" autocomplete="email" aria-describedby="email-error">
+            <p id="email-error" class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+        </div>
+
+        <h2>Dane personalne i grupy</h2>
+        <div class="form-grid">
+            <div class="form-row">
+                <label for="firstName">Imię</label>
+                <input id="firstName" th:field="*{firstName}" type="text" aria-describedby="first-error">
+                <p id="first-error" class="error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></p>
+            </div>
+            <div class="form-row">
+                <label for="lastName">Nazwisko</label>
+                <input id="lastName" th:field="*{lastName}" type="text" aria-describedby="last-error">
+                <p id="last-error" class="error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></p>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label for="birthDate">Data urodzenia</label>
+            <input id="birthDate" th:field="*{birthDate}" type="date" th:attr="max=${today}" aria-describedby="birth-error">
+            <p id="birth-error" class="error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></p>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label for="studentIndex">Numer indeksu</label>
+                <input id="studentIndex" th:field="*{studentIndex}" type="text" aria-describedby="index-error">
+                <p id="index-error" class="error" th:if="${#fields.hasErrors('studentIndex')}" th:errors="*{studentIndex}"></p>
+            </div>
+            <div class="form-row">
+                <label for="exerciseGroup">Nr grupy ćwiczeniowej</label>
+                <input id="exerciseGroup" th:field="*{exerciseGroup}" type="number" min="1" max="20" aria-describedby="exercise-error">
+                <p id="exercise-error" class="error" th:if="${#fields.hasErrors('exerciseGroup')}" th:errors="*{exerciseGroup}"></p>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label for="psGroup">Nr grupy PS</label>
+            <input id="psGroup" th:field="*{psGroup}" type="number" min="1" max="20" aria-describedby="ps-error">
+            <p id="ps-error" class="error" th:if="${#fields.hasErrors('psGroup')}" th:errors="*{psGroup}"></p>
+        </div>
+
+        <h2>Hasło</h2>
+        <div class="form-row">
+            <label for="password">Hasło</label>
+            <input id="password" th:field="*{password}" type="password" autocomplete="new-password" aria-describedby="password-error">
+            <p id="password-error" class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+        </div>
+
+        <div class="form-row">
+            <label for="repeatedPassword">Powtórz hasło</label>
+            <input id="repeatedPassword" th:field="*{repeatedPassword}" type="password" autocomplete="new-password" aria-describedby="repeat-error">
+            <p id="repeat-error" class="error" th:if="${#fields.hasErrors('repeatedPassword')}" th:errors="*{repeatedPassword}"></p>
+            <p class="error" th:if="${#fields.hasErrors('passwordsTheSame')}" th:errors="*{passwordsTheSame}"></p>
+        </div>
+
+        <button type="submit" class="button">Utwórz konto</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}">TaskHub</a>
+    <nav aria-label="Główna nawigacja">
+        <a th:href="@{/projects}" sec:authorize="isAuthenticated()">Projekty</a>
+        <a th:href="@{/draft-projects}" sec:authorize="isAuthenticated()">Sesja</a>
+        <a th:href="@{/notes}" sec:authorize="isAuthenticated()">Notatki</a>
+        <a th:href="@{/rest-client/projects}" sec:authorize="isAuthenticated()">Podgląd projektów</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Admin</a>
+        <a th:href="@{/profile}" sec:authorize="isAuthenticated()">Profil</a>
+        <a th:href="@{/login}" sec:authorize="!isAuthenticated()">Logowanie</a>
+        <a th:href="@{/register}" sec:authorize="!isAuthenticated()">Rejestracja</a>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" class="inline-form"><button type="submit" class="link-button">Wyloguj</button></form>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <h1>TaskHub — centrum projektów studenckich</h1>
+        <p>Jedna aplikacja do prowadzenia projektów, zadań, notatek, zespołów i linków publicznych.</p>
+        <div class="grid">
+            <article class="card"><h2>Projekty i zadania</h2><p>Tworzenie, edycja, usuwanie, terminy, priorytety i statusy.</p></article>
+            <article class="card"><h2>Praca zespołowa</h2><p>Właściciel projektu może zapraszać użytkowników i udostępniać link publiczny.</p></article>
+            <article class="card"><h2>Bezpieczeństwo</h2><p>Logowanie, role użytkowników oraz panel administratora.</p></article>
+        </div>
+        <div class="actions">
+            <a class="button" th:href="@{/login}">Zaloguj</a>
+            <a class="button secondary" th:href="@{/register}">Załóż konto</a>
+        </div>
+        <p class="hint">Konta testowe: user/user123, admin/admin123, ania/ania123, viewer/viewer123.</p>
+    </section>
+</main>
+
+</body>
+</html>

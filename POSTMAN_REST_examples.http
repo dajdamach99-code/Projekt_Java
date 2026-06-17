@@ -1,0 +1,43 @@
+@host = http://localhost:8080
+@auth = Basic user user123
+
+GET {{host}}/api/projects
+Authorization: {{auth}}
+
+GET {{host}}/api/projects/1
+Authorization: {{auth}}
+
+POST {{host}}/api/projects
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "name": "Projekt REST",
+  "description": "Projekt dodany przez REST API w celu pokazania CRUD.",
+  "startDate": "2026-07-01",
+  "deadline": "2026-07-10",
+  "priority": 4,
+  "estimatedHours": 20.5,
+  "status": "PLANNED",
+  "repositoryUrl": "https://github.com/example/rest",
+  "contactEmail": "user@example.com"
+}
+
+PUT {{host}}/api/projects/1
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "name": "Projekt REST po edycji",
+  "description": "Zmieniony opis projektu przez REST API.",
+  "startDate": "2026-07-01",
+  "deadline": "2026-07-15",
+  "priority": 5,
+  "estimatedHours": 25.0,
+  "status": "IN_PROGRESS",
+  "repositoryUrl": "https://github.com/example/rest",
+  "contactEmail": "user@example.com"
+}
+
+DELETE {{host}}/api/projects/1
+Authorization: {{auth}}

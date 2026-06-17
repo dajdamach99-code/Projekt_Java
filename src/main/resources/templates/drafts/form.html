@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roboczy projekt - TaskHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}">TaskHub</a>
+    <nav aria-label="Główna nawigacja">
+        <a th:href="@{/projects}" sec:authorize="isAuthenticated()">Projekty</a>
+        <a th:href="@{/draft-projects}" sec:authorize="isAuthenticated()">Sesja</a>
+        <a th:href="@{/notes}" sec:authorize="isAuthenticated()">Notatki</a>
+        <a th:href="@{/rest-client/projects}" sec:authorize="isAuthenticated()">Klient REST</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Admin</a>
+        <a th:href="@{/profile}" sec:authorize="isAuthenticated()">Profil</a>
+        <a th:href="@{/login}" sec:authorize="!isAuthenticated()">Logowanie</a>
+        <a th:href="@{/register}" sec:authorize="!isAuthenticated()">Rejestracja</a>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" class="inline-form"><button type="submit" class="link-button">Wyloguj</button></form>
+    </nav>
+</header>
+
+<main class="container narrow">
+    <h1>Dodaj projekt do sesji</h1>
+    <form th:action="@{/draft-projects}" th:object="${draft}" method="post" class="card" novalidate>
+        <div class="error-list" th:if="${#fields.hasGlobalErrors()}" role="alert"><p th:each="err : ${#fields.globalErrors()}" th:text="${err.defaultMessage}"></p></div>
+        <div class="form-row"><label for="name">Nazwa</label><input id="name" th:field="*{name}" type="text"><p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p></div>
+        <div class="form-row"><label for="description">Opis</label><textarea id="description" th:field="*{description}" rows="5"></textarea><p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p></div>
+        <div class="form-grid"><div class="form-row"><label for="startDate">Start</label><input id="startDate" th:field="*{startDate}" type="date" th:attr="min=${today}"><p class="error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></p></div><div class="form-row"><label for="deadline">Deadline</label><input id="deadline" th:field="*{deadline}" type="date" th:attr="min=${today}"><p class="error" th:if="${#fields.hasErrors('deadline')}" th:errors="*{deadline}"></p></div></div>
+        <div class="form-grid"><div class="form-row"><label for="priority">Priorytet</label><input id="priority" th:field="*{priority}" type="number" min="1" max="5"><p class="error" th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}"></p></div><div class="form-row"><label for="estimatedHours">Godziny</label><input id="estimatedHours" th:field="*{estimatedHours}" type="number" min="0.5" max="500" step="0.5"><p class="error" th:if="${#fields.hasErrors('estimatedHours')}" th:errors="*{estimatedHours}"></p></div></div>
+        <div class="form-row"><label for="status">Status</label><select id="status" th:field="*{status}"><option th:each="status : ${statuses}" th:value="${status}" th:text="${status.label}"></option></select></div>
+        <div class="form-row"><label for="repositoryUrl">Repozytorium</label><input id="repositoryUrl" th:field="*{repositoryUrl}" type="url"><p class="error" th:if="${#fields.hasErrors('repositoryUrl')}" th:errors="*{repositoryUrl}"></p></div>
+        <div class="form-row"><label for="contactEmail">Email kontaktowy</label><input id="contactEmail" th:field="*{contactEmail}" type="email"><p class="error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></p></div>
+        <div class="actions"><button type="submit" class="button">Dodaj do sesji</button><a class="button secondary" th:href="@{/draft-projects}">Anuluj</a></div>
+    </form>
+</main>
+
+</body>
+</html>

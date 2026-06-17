@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Użytkownicy - TaskHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}">TaskHub</a>
+    <nav aria-label="Główna nawigacja">
+        <a th:href="@{/projects}" sec:authorize="isAuthenticated()">Projekty</a>
+        <a th:href="@{/draft-projects}" sec:authorize="isAuthenticated()">Sesja</a>
+        <a th:href="@{/notes}" sec:authorize="isAuthenticated()">Notatki</a>
+        <a th:href="@{/rest-client/projects}" sec:authorize="isAuthenticated()">Klient REST</a>
+        <a th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Admin</a>
+        <a th:href="@{/profile}" sec:authorize="isAuthenticated()">Profil</a>
+        <a th:href="@{/login}" sec:authorize="!isAuthenticated()">Logowanie</a>
+        <a th:href="@{/register}" sec:authorize="!isAuthenticated()">Rejestracja</a>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" class="inline-form"><button type="submit" class="link-button">Wyloguj</button></form>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="page-header"><h1>Panel administratora</h1><a class="button secondary" th:href="@{/projects}">Powrót</a></div>
+    <p class="success" th:if="${successMessage}" th:text="${successMessage}"></p>
+    <table>
+        <caption>Lista użytkowników i ról</caption>
+        <thead><tr><th>Login</th><th>Email</th><th>Imię i nazwisko</th><th>Rola</th><th>Zmiana roli</th></tr></thead>
+        <tbody><tr th:each="user : ${users}"><td th:text="${user.username}">login</td><td th:text="${user.email}">email</td><td th:text="|${user.firstName} ${user.lastName}|">osoba</td><td><span class="badge" th:text="${user.role}">ROLE_USER</span></td><td><form th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post" class="form-grid"><select name="role"><option th:each="role : ${roles}" th:value="${role}" th:text="${role}" th:selected="${role == user.role}"></option></select><button type="submit" class="button small">Zapisz</button></form></td></tr></tbody>
+    </table>
+</main>
+
+</body>
+</html>
